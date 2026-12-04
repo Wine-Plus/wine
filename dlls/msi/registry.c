@@ -1151,8 +1151,8 @@ static UINT fetch_machine_component( DWORD ctx, DWORD index, DWORD *idx, WCHAR g
 {
     UINT r = ERROR_SUCCESS;
     WCHAR component[SQUASHED_GUID_SIZE];
-    DWORD i = 0, len_component;
-    REGSAM access = KEY_ENUMERATE_SUB_KEYS | KEY_WOW64_64KEY;
+    DWORD count = 0, len_component;
+    REGSAM access = KEY_ENUMERATE_SUB_KEYS | KEY_QUERY_VALUE | KEY_WOW64_64KEY;
     HKEY key_components;
 
     if (RegOpenKeyExW( HKEY_LOCAL_MACHINE,
@@ -1160,14 +1160,15 @@ static UINT fetch_machine_component( DWORD ctx, DWORD index, DWORD *idx, WCHAR g
                        0, access, &key_components ))
         return ERROR_NO_MORE_ITEMS;
 
+    RegQueryInfoKeyW( key_components, NULL, NULL, NULL, &count, NULL, NULL, NULL, NULL, NULL, NULL, NULL );
     len_component = ARRAY_SIZE( component );
-    while (!RegEnumKeyExW( key_components, i, component, &len_component, NULL, NULL, NULL, NULL ))
+    if (index - *idx < count &&
+        !RegEnumKeyExW( key_components, index - *idx, component, &len_component, NULL, NULL, NULL, NULL ))
     {
-        if (*idx == index) goto found;
-        (*idx)++;
-        len_component = ARRAY_SIZE( component );
-        i++;
+        *idx = index;
+        goto found;
     }
+    *idx += count;
     RegCloseKey( key_components );
     return ERROR_NO_MORE_ITEMS;
 
@@ -1197,8 +1198,8 @@ static UINT fetch_user_component( const WCHAR *usersid, DWORD ctx, DWORD index, 
 {
     UINT r = ERROR_SUCCESS;
     WCHAR path[MAX_PATH], component[SQUASHED_GUID_SIZE], user[128];
-    DWORD i = 0, j = 0, len_component, len_user;
-    REGSAM access = KEY_ENUMERATE_SUB_KEYS | KEY_WOW64_64KEY;
+    DWORD i = 0, count, len_component, len_user;
+    REGSAM access = KEY_ENUMERATE_SUB_KEYS | KEY_QUERY_VALUE | KEY_WOW64_64KEY;
     HKEY key_users, key_components;
 
     if (ctx == MSIINSTALLCONTEXT_USERMANAGED) /* FIXME: where to find these? */
@@ -1225,14 +1226,18 @@ static UINT fetch_user_component( const WCHAR *usersid, DWORD ctx, DWORD index, 
             len_user = ARRAY_SIZE( user );
             continue;
         }
+        /* go straight to the requested component instead of walking up to it,
+         * callers enumerate by index and would otherwise take quadratic time */
+        count = 0;
+        RegQueryInfoKeyW( key_components, NULL, NULL, NULL, &count, NULL, NULL, NULL, NULL, NULL, NULL, NULL );
         len_component = ARRAY_SIZE( component );
-        while (!RegEnumKeyExW( key_components, j, component, &len_component, NULL, NULL, NULL, NULL ))
+        if (index - *idx < count &&
+            !RegEnumKeyExW( key_components, index - *idx, component, &len_component, NULL, NULL, NULL, NULL ))
         {
-            if (*idx == index) goto found;
-            (*idx)++;
-            len_component = ARRAY_SIZE( component );
-            j++;
+            *idx = index;
+            goto found;
         }
+        *idx += count;
         RegCloseKey( key_components );
         len_user = ARRAY_SIZE( user );
         i++;
