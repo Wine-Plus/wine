@@ -58,6 +58,11 @@ listed. The commits themselves are on the `plus` branch:
   followed by the day of the year) instead of failing. (oleaut32, found
   with XYplorer, which quit with "Run-time error '5'" when the Tools menu
   was opened)
+- **Programs that ask the C++ concurrency runtime for the number of
+  processors no longer crash** with an unimplemented function error.
+  `Concurrency::GetProcessorCount()` and `GetProcessorNodeCount()` are
+  implemented. (concrt140 and msvcr100 to msvcr120, found with SOLIDWORKS
+  2026, which crashed while starting)
 - **Programs that link to the Extended Linguistic Services DLL start.** A stub
   `elscore.dll` reports that no language services are available, so the
   programs use their own fallbacks. (elscore, found with FileLocator Pro)
