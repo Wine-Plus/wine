@@ -18,14 +18,14 @@
 @ stub CertVerifyAuthenticodeLicense
 @ stub ClearDownloadCache
 @ stdcall ClrCreateManagedInstance(wstr ptr ptr) mscoree.ClrCreateManagedInstance
-@ stdcall CoEEShutDownCOM() mscoree.CoEEShutDownCOM
+@ stdcall CoEEShutDownCOM()
 @ stdcall CoInitializeCor(long) mscoree.CoInitializeCor
 @ stub CoInitializeEE
 @ stub CoUninitializeCor
 @ stub CoUninitializeEE
 @ stub CompareAssemblyIdentity
 @ stub CopyPDBs
-@ stdcall CorExitProcess(long) mscoree.CorExitProcess
+@ stdcall CorExitProcess(long)
 @ stub CorLaunchApplication
 @ stub CorMarkThreadInThreadPool
 @ stub CreateActContext
@@ -39,8 +39,8 @@
 @ stub DeleteShadowCache
 @ stub DllCanUnloadNowInternal
 @ stub DllGetClassObjectInternal
-@ stub DllRegisterServerInternal
-@ stub DllUnregisterServerInternal
+@ stdcall DllRegisterServerInternal(ptr wstr)
+@ stdcall DllUnregisterServerInternal()
 @ stub EEDllRegisterServer
 @ stub EEDllUnregisterServer
 @ stub GetAppIdAuthority
