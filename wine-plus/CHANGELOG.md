@@ -46,6 +46,11 @@ listed. The commits themselves are on the `plus` branch:
 
 ### Programs and controls
 
+- **Input fields no longer lose the focus to a popup the program shows next
+  to them.** A focus offer from the window manager that is older than the
+  program's own choice of the active window is ignored. (winex11, found
+  with SOLIDWORKS 2026 under KWin, where number fields of the
+  PropertyManager could not be edited)
 - **Programs that hide their menu bar no longer show an empty strip** at the
   top of the window. A menu bar without items takes no space, as on Windows.
   (win32u, found with XYplorer)
