@@ -2142,6 +2142,21 @@ BOOL window_should_take_focus( HWND hwnd, Time time )
     return !focus_time || time > focus_time;
 }
 
+/* Remember when the program itself made the window active. A focus offer that
+ * the window manager made to another window before that is out of date by the
+ * time it arrives, and following it would undo what the program did. */
+void window_set_focus_time( HWND hwnd )
+{
+    struct x11drv_win_data *data;
+    DWORD offset = EVENT_x11_time_to_win32_time( 0 );
+
+    if (!offset) return; /* no event seen yet, the server time isn't known */
+    if (!(data = get_win_data( hwnd ))) return;
+    if (data->managed && data->current_state.wm_state == NormalState)
+        NtUserSetProp( hwnd, focus_time_prop, (HANDLE)(UINT_PTR)(Time)(NtGetTickCount() - offset) );
+    release_win_data( data );
+}
+
 /***********************************************************************
  *     make_window_embedded
  */

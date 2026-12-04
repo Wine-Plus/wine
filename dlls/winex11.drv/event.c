@@ -1249,6 +1249,7 @@ void X11DRV_ActivateWindow( HWND hwnd, HWND previous )
         set_net_active_window( hwnd, previous );
         flush = TRUE;
     }
+    if (hwnd != previous) window_set_focus_time( hwnd );
 
     if ((data = get_win_data( hwnd )))
     {
