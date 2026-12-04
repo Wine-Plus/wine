@@ -1949,6 +1949,28 @@ unsigned int __cdecl SpinCount__Value(void)
     return val;
 }
 
+/* ?GetProcessorCount@Concurrency@@YAIXZ */
+unsigned int __cdecl Concurrency_GetProcessorCount(void)
+{
+    SYSTEM_INFO si;
+
+    TRACE("()\n");
+
+    GetSystemInfo(&si);
+    return si.dwNumberOfProcessors;
+}
+
+/* ?GetProcessorNodeCount@Concurrency@@YAIXZ */
+unsigned int __cdecl Concurrency_GetProcessorNodeCount(void)
+{
+    ULONG node;
+
+    TRACE("()\n");
+
+    if(!GetNumaHighestNodeNumber(&node)) return 1;
+    return node + 1;
+}
+
 /* ??0?$_SpinWait@$00@details@Concurrency@@QAE@P6AXXZ@Z */
 /* ??0?$_SpinWait@$00@details@Concurrency@@QEAA@P6AXXZ@Z */
 DEFINE_THISCALL_WRAPPER(SpinWait_ctor_yield, 8)

@@ -157,6 +157,8 @@ typedef struct {
 } _Cancellation_beacon;
 
 static unsigned int (CDECL *p__GetConcurrency)(void);
+static unsigned int (CDECL *p_GetProcessorCount)(void);
+static unsigned int (CDECL *p_GetProcessorNodeCount)(void);
 
 static critical_section* (__thiscall *p_critical_section_ctor)(critical_section*);
 static void (__thiscall *p_critical_section_dtor)(critical_section*);
@@ -199,6 +201,8 @@ static BOOL init(void)
     HMODULE module = GetModuleHandleA("msvcr120.dll");
 
     SET(p__GetConcurrency, "?_GetConcurrency@details@Concurrency@@YAIXZ");
+    SET(p_GetProcessorCount, "?GetProcessorCount@Concurrency@@YAIXZ");
+    SET(p_GetProcessorNodeCount, "?GetProcessorNodeCount@Concurrency@@YAIXZ");
     SET(p__Context__CurrentContext, "?_CurrentContext@_Context@details@Concurrency@@SA?AV123@XZ");
     SET(p_Context_IsCurrentTaskCollectionCanceling, "?IsCurrentTaskCollectionCanceling@Context@Concurrency@@SA_NXZ");
     if(sizeof(void*) == 8) { /* 64-bit initialization */
@@ -526,6 +530,21 @@ static void test__GetConcurrency(void)
     GetSystemInfo(&si);
     c = (*p__GetConcurrency)();
     ok(c == si.dwNumberOfProcessors, "expected %lu, got %u\n", si.dwNumberOfProcessors, c);
+}
+
+static void test_GetProcessorCount(void)
+{
+    SYSTEM_INFO si;
+    unsigned int c;
+    ULONG node;
+
+    GetSystemInfo(&si);
+    c = p_GetProcessorCount();
+    ok(c == si.dwNumberOfProcessors, "expected %lu, got %u\n", si.dwNumberOfProcessors, c);
+
+    ok(GetNumaHighestNodeNumber(&node), "GetNumaHighestNodeNumber failed\n");
+    c = p_GetProcessorNodeCount();
+    ok(c == node + 1, "expected %lu, got %u\n", node + 1, c);
 }
 
 static void test_gettnames(void* (CDECL *p_gettnames)(void))
@@ -1857,6 +1876,7 @@ START_TEST(msvcr120)
     test__dpcomp();
     test____lc_locale_name_func();
     test__GetConcurrency();
+    test_GetProcessorCount();
     test_gettnames(_W_Gettnames);
     test_gettnames(_Gettnames);
     test__strtof();
