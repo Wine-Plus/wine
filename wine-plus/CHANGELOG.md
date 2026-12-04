@@ -36,6 +36,14 @@ listed. The commits themselves are on the `plus` branch:
   Wine no longer unloads the shell autocomplete DLL while it is still in
   use, which happened in MFC programs. (browseui, found with FileLocator Pro)
 
+### Installers
+
+- **Installers that list all installed components no longer appear to hang.**
+  Listing them took time that grew with the square of their number: hours
+  with tens of thousands of components, now under a minute. (msi, found
+  with the SOLIDWORKS 2026 Installation Manager, which stayed at
+  "Connecting to SOLIDWORKS")
+
 ### Programs and controls
 
 - **Programs that hide their menu bar no longer show an empty strip** at the
