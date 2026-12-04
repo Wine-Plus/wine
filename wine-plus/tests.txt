@@ -10,3 +10,5 @@ sapi lexicon
 oleaut32 varformat
 user32 menu
 msi msi
+concrt140 concrt140
+msvcr120 msvcr120
