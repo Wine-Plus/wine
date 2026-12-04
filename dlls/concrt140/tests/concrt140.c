@@ -90,6 +90,9 @@ static void (__thiscall *p__Timer_dtor)(_Timer*);
 static void (__thiscall *p__Timer__Start)(_Timer*);
 static void (__thiscall *p__Timer__Stop)(_Timer*);
 
+static unsigned int (__cdecl *p_GetProcessorCount)(void);
+static unsigned int (__cdecl *p_GetProcessorNodeCount)(void);
+
 static const BYTE *p_byte_reverse_table;
 
 #define SETNOFAIL(x,y) x = (void*)GetProcAddress(module,y)
@@ -108,6 +111,8 @@ static BOOL init(void)
 
     SET(p__Context__CurrentContext,
         "?_CurrentContext@_Context@details@Concurrency@@SA?AV123@XZ");
+    SET(p_GetProcessorCount, "?GetProcessorCount@Concurrency@@YAIXZ");
+    SET(p_GetProcessorNodeCount, "?GetProcessorNodeCount@Concurrency@@YAIXZ");
     if(sizeof(void*) == 8) { /* 64-bit initialization */
         SET(p_Context_CurrentContext,
                 "?CurrentContext@Context@Concurrency@@SAPEAV12@XZ");
@@ -240,10 +245,26 @@ static void test_data_exports(void)
     }
 }
 
+static void test_GetProcessorCount(void)
+{
+    SYSTEM_INFO si;
+    unsigned int c;
+    ULONG node;
+
+    GetSystemInfo(&si);
+    c = p_GetProcessorCount();
+    ok(c == si.dwNumberOfProcessors, "expected %lu, got %u\n", si.dwNumberOfProcessors, c);
+
+    ok(GetNumaHighestNodeNumber(&node), "GetNumaHighestNodeNumber failed\n");
+    c = p_GetProcessorNodeCount();
+    ok(c == node + 1, "expected %lu, got %u\n", node + 1, c);
+}
+
 START_TEST(concrt140)
 {
     if (!init()) return;
     test_CurrentContext();
     test_Timer();
     test_data_exports();
+    test_GetProcessorCount();
 }
