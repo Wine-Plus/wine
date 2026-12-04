@@ -63,6 +63,12 @@ listed. The commits themselves are on the `plus` branch:
   followed by the day of the year) instead of failing. (oleaut32, found
   with XYplorer, which quit with "Run-time error '5'" when the Tools menu
   was opened)
+- **Programs using Microsoft's .NET Framework exit completely when closed.**
+  Their process could stay behind without a window, keeping files locked,
+  after the shutdown ran into endless recursion between Microsoft's .NET
+  loader and Wine's stand-in for the .NET 2.0 runtime. Updating such a
+  prefix to a new Wine build no longer shows a rundll32 crash either.
+  (mscorwks, found with SOLIDWORKS 2026 and .NET Framework 4.8)
 - **Programs that ask the C++ concurrency runtime for the number of
   processors no longer crash** with an unimplemented function error.
   `Concurrency::GetProcessorCount()` and `GetProcessorNodeCount()` are
