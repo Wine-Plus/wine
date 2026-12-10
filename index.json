@@ -4,5 +4,11 @@
     "Channel": "stable",
     "Date": "1795883070",
     "Sub-category": "wine"
+  },
+  "wine-plus-11.23-amd64": {
+    "Category": "runners",
+    "Channel": "stable",
+    "Date": "1796941727",
+    "Sub-category": "wine"
   }
 }
